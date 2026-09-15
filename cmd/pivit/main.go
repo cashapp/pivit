@@ -27,7 +27,7 @@ func runCommand() error {
 	verifyFlag := getopt.BoolLong("verify", 0, "verify a signature")
 	resetFlag := getopt.BoolLong("reset", 'r', "resets the smart card PIV applet and sets new PIN, random PUK, and PIN derived management key")
 	generateFlag := getopt.BoolLong("generate", 'g', "generates a new key pair and a certificate signing request")
-	slot := getopt.StringLong("slot", 'w', "9e", "choose 4 available PIV slots, defaults to PIV slot 9e", "slot")
+	slot := getopt.StringLong("slot", 'w', "9c", "choose 4 available PIV slots, defaults to PIV slot 9c", "slot")
 	importOpt := getopt.StringLong("import", 'i', "", "imports a certificate to the PIV applet", "file")
 	printFlag := getopt.BoolLong("print", 'p', "prints the certificate and its fingerprint")
 
