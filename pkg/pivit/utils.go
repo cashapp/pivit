@@ -12,6 +12,7 @@ import (
 
 	"github.com/go-piv/piv-go/v2/piv"
 	"github.com/manifoldco/promptui"
+	"github.com/twpayne/go-pinentry/v4"
 	"github.com/pkg/errors"
 )
 
@@ -24,31 +25,32 @@ func CertHexFingerprint(certificate *x509.Certificate) string {
 
 // GetPin prompts the user for a PIN
 func GetPin(reader io.Reader) (string, error) {
-	validatePin := func(input string) error {
-		if len(input) < 6 || len(input) > 8 {
-			return fmt.Errorf("PIN must be 6-8 digits long")
-		}
-		return nil
-	}
-
-	// promptui.Prompt requires io.ReadCloser for some reason, but it's much nicer to pass io.Reader
-	// if what the user gave us doesn't implement io.ReadCloser, we'll wrap it for them
-	readCloser, ok := reader.(io.ReadCloser)
-	if !ok {
-		readCloser = readeCloser(reader)
-	}
-	prompt := promptui.Prompt{
-		Label:    "PIN",
-		Validate: validatePin,
-		Mask:     '*',
-		Stdin:    readCloser,
-	}
-
-	newPin, err := prompt.Run()
+	client, err := pinentry.NewClient(
+		pinentry.WithBinaryNameFromGnuPGAgentConf(),
+		pinentry.WithDesc("Enter PIN for YubiKey"),
+		pinentry.WithPrompt("PIN:"),
+		pinentry.WithTitle("pivit"),
+		pinentry.WithGPGTTY(),
+	)
 	if err != nil {
-		return "", err
+		return "", errors.Wrap(err, "create pinentry client")
 	}
-	return newPin, nil
+	defer client.Close()
+
+	result, err := client.GetPIN()
+	if err != nil {
+		if pinentry.IsCancelled(err) {
+			return "", errors.New("PIN entry cancelled")
+		}
+		return "", errors.Wrap(err, "get PIN from pinentry")
+	}
+
+	pin := result.PIN
+	if len(pin) < 6 || len(pin) > 8 {
+		return "", fmt.Errorf("PIN must be 6-8 digits long")
+	}
+
+	return pin, nil
 }
 
 func confirm(label string, stdin io.ReadCloser) (bool, error) {
@@ -64,7 +66,7 @@ func confirm(label string, stdin io.ReadCloser) (bool, error) {
 	return strings.ToLower(result) == "y", err
 }
 
-// GetSlot returns a piv.Slot. Defaults to 9e
+// GetSlot returns a piv.Slot. Defaults to 9c
 func GetSlot(slot string) piv.Slot {
 	switch slot {
 	case piv.SlotCardAuthentication.String():
