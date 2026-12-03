@@ -26,7 +26,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     steps:
       - name: "Install golang"
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v5.6.0
         with:
           go-version: ${{ matrix.go-version }}
       - if: ${{ matrix.os == 'ubuntu-latest' }}
@@ -39,7 +39,7 @@ jobs:
         run: |
           brew install openssh
       - name: "Checkout code"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
       - name: "Build release"
         run: |
           set -euxo pipefail
@@ -49,7 +49,7 @@ jobs:
             make release GOARCH=arm64
           fi
       - name: "Release versioned"
-        uses: ncipollo/release-action@v1
+        uses: ncipollo/release-action@v1.21.0
         with:
           allowUpdates: true
           artifacts: "pivit-*"
