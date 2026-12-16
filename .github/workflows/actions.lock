@@ -16,6 +16,9 @@ workflows:
         - 'actions/setup-go@v5.6.0'
         - 'cashapp/check-signature-action@v0.2.0'
         - 'ncipollo/release-action@v1.21.0'
+    '.github/workflows/verify-actions-lock.yml':
+        - 'actions/checkout@v4.4.0'
+        - 'github/gh-actions-lock@verify/v0.5.1'
 dependencies:
     'actions/checkout@v4.4.0':
         ref: 'v4.4.0'
@@ -47,6 +50,11 @@ dependencies:
         commit: 'sha1-2559b44fed7d4fc978e8dd0e379661afb8b73590'
         owner_id: 80991770
         repo_id: 588678074
+    'github/gh-actions-lock@verify/v0.5.1':
+        ref: 'verify/v0.5.1'
+        commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
+        owner_id: 9919
+        repo_id: 1217640442
     'ncipollo/release-action@v1.21.0':
         ref: 'v1.21.0'
         commit: 'sha1-339a81892b84b4eeb0f6e744e4574d79d0d9b8dd'
